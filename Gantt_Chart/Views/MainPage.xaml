@@ -1,0 +1,122 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ProjectFlow.ViewModels"
+             xmlns:gantt="clr-namespace:Syncfusion.Maui.Gantt;assembly=Syncfusion.Maui.Gantt"
+             x:Class="ProjectFlow.Views.MainPage"
+             x:DataType="vm:ProjectViewModel"
+             SafeAreaEdges="Container"
+             Title="ProjectFlow"
+             BackgroundColor="{StaticResource PfBackground}">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Padding="16,8" ColumnDefinitions="Auto,*" ColumnSpacing="14"
+              BackgroundColor="{StaticResource PfSurface}">
+            <VerticalStackLayout Grid.Column="0" VerticalOptions="Center">
+                <Label Text="ProjectFlow" FontSize="18" FontAttributes="Bold" TextColor="{StaticResource PfPrimary}"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Interactive Project Planner" FontSize="11" TextColor="{StaticResource PfTextSecondary}" />
+            </VerticalStackLayout>
+            <Label Grid.Column="1" Text="{Binding ProjectName}" FontSize="15" FontAttributes="Bold"
+                   VerticalOptions="Center" HorizontalOptions="End" LineBreakMode="TailTruncation"
+                   HorizontalTextAlignment="End" />
+        </Grid>
+
+        <!-- The Gantt and the tooltip card share one cell so the card can float above the chart. -->
+        <Grid Grid.Row="1">
+            <gantt:SfGantt x:Name="Gantt"
+                           DataSource="{Binding Tasks}"
+                          
+                           AutoGenerateColumnsMode="None"
+                           RowHeight="44"
+                           AllowResizing="True"
+                           GridLines="Horizontal"
+                           BackgroundColor="White"
+                           DateFormat="dd-MMM-yy"
+                           HighlightWeekends="True"
+                           IncludeWeekend="False"
+                           ConnectorLineBackground="#475569"
+                           ConnectorLineWidth="2">
+
+                <gantt:SfGantt.Toolbar>
+                    <x:String>Add</x:String>
+                    <x:String>Edit</x:String>
+                    <x:String>Update</x:String>
+                    <x:String>Delete</x:String>
+                    <x:String>Cancel</x:String>
+                    <x:String>ExpandAll</x:String>
+                    <x:String>CollapseAll</x:String>
+                    <x:String>Indent</x:String>
+                    <x:String>Outdent</x:String>
+                </gantt:SfGantt.Toolbar>
+                
+                <gantt:SfGantt.GanttTaskFields>
+                    <gantt:GanttTaskFields Id="Id"
+                                           Name="Name"
+                                           StartDate="StartDate"
+                                           EndDate="EndDate"
+                                           Duration="Duration"
+                                           Progress="Progress"
+                                           Child="Children"
+                                           Dependency="Dependency"
+                                           Milestone="IsMilestone" />
+                </gantt:SfGantt.GanttTaskFields>
+
+                <gantt:SfGantt.Columns>
+                    <gantt:GanttColumn MappingName="Name" HeaderText="Task Name" Width="190" />
+                    <gantt:GanttColumn MappingName="StartDate" HeaderText="Start Date" Width="95" />
+                    <gantt:GanttColumn MappingName="EndDate" HeaderText="End Date" Width="95" />
+                    <gantt:GanttColumn MappingName="Duration" HeaderText="Days" Width="50" />
+                    <gantt:GanttColumn MappingName="Progress" HeaderText="Progress" Width="72" />
+                </gantt:SfGantt.Columns>
+
+                <gantt:SfGantt.EditSettings>
+                    <gantt:GanttEditSettings AllowEditing="True" AllowAdding="True" AllowDeleting="True"
+                                             AllowTaskbarEditing="True" />
+                </gantt:SfGantt.EditSettings>
+
+                <!-- NEW: the status text is drawn to the right of every taskbar. -->
+                <gantt:SfGantt.LabelSettings>
+                    <gantt:GanttLabelSettings RightLabel="StatusText">
+                        <gantt:GanttLabelSettings.RightLabelTextStyle>
+                            <gantt:GanttTextStyle TextColor="#334155" FontSize="12" FontAttributes="Bold" />
+                        </gantt:GanttLabelSettings.RightLabelTextStyle>
+                    </gantt:GanttLabelSettings>
+                </gantt:SfGantt.LabelSettings>
+
+                <gantt:SfGantt.TimelineSettings>
+                    <gantt:GanttTimelineSettings Background="White" NonWorkingDayBackground="#F1F5F9" />
+                </gantt:SfGantt.TimelineSettings>
+
+                <gantt:SfGantt.SplitterSettings>
+                    <gantt:GanttSplitterSettings Position="700" MinimumPosition="120" />
+                </gantt:SfGantt.SplitterSettings>
+
+                <gantt:SfGantt.ParentNodeSettings>
+                    <gantt:GanttParentNodeSettings TaskbarBackground="#C7D2FE" ProgressBackground="#4F46E5" />
+                </gantt:SfGantt.ParentNodeSettings>
+
+                <gantt:SfGantt.ChildNodeSettings>
+                    <gantt:GanttChildNodeSettings TaskbarBackground="#BFDBFE" ProgressBackground="#2563EB" />
+                </gantt:SfGantt.ChildNodeSettings>
+            </gantt:SfGantt>
+
+            <!-- NEW: SfGantt has no tooltip feature, so this card is positioned from pointer events (see code-behind). -->
+            <Border x:Name="Tip" IsVisible="False" InputTransparent="True" ZIndex="10"
+                    HorizontalOptions="Start" VerticalOptions="Start" MaximumWidthRequest="330"
+                    BackgroundColor="#0F172A" StrokeThickness="0" Padding="12,8">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="6" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="2">
+                    <Label x:Name="TipTitle" TextColor="White" FontAttributes="Bold" FontSize="13" />
+                    <Label x:Name="TipStatus" FontAttributes="Bold" FontSize="12" />
+                    <Label x:Name="TipDates" TextColor="#E2E8F0" FontSize="12" />
+                    <Label x:Name="TipDetail" TextColor="#CBD5E1" FontSize="12" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>
